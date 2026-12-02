@@ -133,10 +133,10 @@ describe("ComplaintForm", () => {
   test("blocks submission with an inline error when the description is too short", async () => {
     render(<ComplaintForm categories={CATEGORIES} locations={LOCATIONS} />);
     fireEvent.change(screen.getByLabelText(/category/i), {
-      target: { value: CATEGORIES[0].id },
+      target: { value: CATEGORIES[0]!.id },
     });
     fireEvent.change(screen.getByLabelText(/location/i), {
-      target: { value: LOCATIONS[0].id },
+      target: { value: LOCATIONS[0]!.id },
     });
     fireEvent.change(screen.getByLabelText(/describe the fault/i), {
       target: { value: "too short" },
@@ -151,10 +151,10 @@ describe("ComplaintForm", () => {
   test("happy path POSTs to /api/complaints and never calls triage from the client", async () => {
     render(<ComplaintForm categories={CATEGORIES} locations={LOCATIONS} />);
     fireEvent.change(screen.getByLabelText(/category/i), {
-      target: { value: CATEGORIES[0].id },
+      target: { value: CATEGORIES[0]!.id },
     });
     fireEvent.change(screen.getByLabelText(/location/i), {
-      target: { value: LOCATIONS[0].id },
+      target: { value: LOCATIONS[0]!.id },
     });
     fireEvent.change(screen.getByLabelText(/describe the fault/i), {
       target: { value: "Burst pipe in basement flooding the lab." },
@@ -183,10 +183,10 @@ describe("ComplaintForm", () => {
     }) as typeof fetch;
     render(<ComplaintForm categories={CATEGORIES} locations={LOCATIONS} />);
     fireEvent.change(screen.getByLabelText(/category/i), {
-      target: { value: CATEGORIES[0].id },
+      target: { value: CATEGORIES[0]!.id },
     });
     fireEvent.change(screen.getByLabelText(/location/i), {
-      target: { value: LOCATIONS[0].id },
+      target: { value: LOCATIONS[0]!.id },
     });
     fireEvent.change(screen.getByLabelText(/describe the fault/i), {
       target: { value: "Burst pipe in basement flooding the lab." },

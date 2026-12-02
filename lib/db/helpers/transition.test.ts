@@ -17,6 +17,7 @@ jest.mock("@/lib/utils/errors", () => ({
   },
 }));
 
+import type { Types } from "mongoose";
 import { transitionStatus } from "./transition";
 import { ComplaintModel } from "../models/complaint";
 
@@ -32,7 +33,7 @@ describe("transitionStatus", () => {
     const updatedDoc = { _id: "c1", status: "Acknowledged", __v: 1 };
     mockedFindOneAndUpdate.mockResolvedValue(updatedDoc);
     const result = await transitionStatus(
-      "c1" as unknown as mongoose.Types.ObjectId,
+      "c1" as unknown as Types.ObjectId,
       "Submitted",
       "Acknowledged",
       0,
@@ -46,7 +47,7 @@ describe("transitionStatus", () => {
     mockedFindById.mockResolvedValue(null);
     await expect(
       transitionStatus(
-        "c1" as unknown as mongoose.Types.ObjectId,
+        "c1" as unknown as Types.ObjectId,
         "Submitted",
         "Acknowledged",
         0,
@@ -59,7 +60,7 @@ describe("transitionStatus", () => {
     mockedFindById.mockResolvedValue({ status: "Submitted", __v: 1 });
     await expect(
       transitionStatus(
-        "c1" as unknown as mongoose.Types.ObjectId,
+        "c1" as unknown as Types.ObjectId,
         "Submitted",
         "Acknowledged",
         0,
@@ -72,7 +73,7 @@ describe("transitionStatus", () => {
     mockedFindById.mockResolvedValue({ status: "Acknowledged", __v: 0 });
     await expect(
       transitionStatus(
-        "c1" as unknown as mongoose.Types.ObjectId,
+        "c1" as unknown as Types.ObjectId,
         "Submitted",
         "Acknowledged",
         0,

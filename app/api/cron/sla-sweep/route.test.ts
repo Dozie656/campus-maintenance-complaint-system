@@ -68,7 +68,7 @@ jest.mock("@/lib/db/models/notification", () => ({
 
 const publishMock = jest.fn(async () => true);
 jest.mock("@/lib/realtime/ably", () => ({
-  publishToChannel: (...args: unknown[]) => publishMock(...args),
+  publishToChannel: (...args: unknown[]) => publishMock(...(args as [])),
 }));
 
 import { POST } from "./route";
@@ -148,7 +148,7 @@ test("escalates a complaint whose acknowledge deadline is past", async () => {
     recipientId: "A1",
     type: "escalation",
   });
-  expect(notifications[0].message).toMatch(/overdue/i);
+  expect(notifications[0]!.message).toMatch(/overdue/i);
   // Ably push invoked.
   expect(publishMock).toHaveBeenCalledWith(
     expect.objectContaining({

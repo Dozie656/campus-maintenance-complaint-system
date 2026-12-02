@@ -58,7 +58,7 @@ jest.mock("@/lib/db/models/complaint", () => ({
           (c) => String(c._id) === String(filter._id) && c.__v === filter.__v,
         );
         if (idx < 0) return null;
-        complaints[idx] = { ...complaints[idx], ...update.$set, __v: (complaints[idx].__v as number) + 1 };
+        complaints[idx] = { ...complaints[idx], ...update.$set, __v: (complaints[idx]!.__v as number) + 1 };
         return { ...complaints[idx] };
       },
     ),

@@ -28,7 +28,7 @@ import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth/config";
 
 const getSessionMock = getSession as jest.Mock;
-const redirectMock = redirect as jest.Mock;
+const redirectMock = redirect as unknown as jest.Mock;
 
 beforeEach(() => {
   jest.clearAllMocks();

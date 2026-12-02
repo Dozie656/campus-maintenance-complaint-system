@@ -67,10 +67,11 @@ jest.mock("@/lib/auth/dal", () => ({
   authorizeRole: (...args: unknown[]) => authorizeMock(...args),
 }));
 
+import { NextRequest } from "next/server";
 import { GET } from "./route";
 
-function makeRequest(url = "http://x/api/admin/reports/export.csv"): Request {
-  return new Request(url, { method: "GET" });
+function makeRequest(url = "http://x/api/admin/reports/export.csv"): NextRequest {
+  return new NextRequest(url, { method: "GET" });
 }
 
 beforeEach(() => {

@@ -299,7 +299,7 @@ test("successful assign persists assignment, status_history, notification, and p
     type: "assignment",
     read: false,
   });
-  expect(notifications[0].message).toMatch(/Admin User assigned/i);
+  expect(notifications[0]!.message).toMatch(/Admin User assigned/i);
 
   expect(publishMock).toHaveBeenCalledWith(
     expect.objectContaining({
