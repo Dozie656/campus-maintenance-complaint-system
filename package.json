@@ -61,5 +61,10 @@
     "tailwindcss": "^4",
     "ts-jest": "^29.4.12",
     "typescript": "^5"
-  }
+  },
+  "trustedDependencies": [
+    "sharp",
+    "@astryxdesign/core",
+    "unrs-resolver"
+  ]
 }
