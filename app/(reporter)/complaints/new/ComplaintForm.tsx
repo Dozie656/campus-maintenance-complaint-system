@@ -268,7 +268,7 @@ export function ComplaintForm({ categories, locations }: ComplaintFormProps) {
             hint={
               categories.length > 0
                 ? `${categories.length} categories available`
-                : "Loading categories…"
+                : "No categories found (database may not be seeded)."
             }
             required
           >
@@ -294,7 +294,7 @@ export function ComplaintForm({ categories, locations }: ComplaintFormProps) {
             hint={
               locations.length > 0
                 ? `${locations.length} campus locations`
-                : "Loading locations…"
+                : "No locations found (database may not be seeded)."
             }
             required
           >

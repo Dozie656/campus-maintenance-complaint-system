@@ -9,6 +9,10 @@ jest.mock("@/lib/db/connection", () => ({
   connect: jest.fn(async () => undefined),
 }));
 
+jest.mock("@/lib/db/ensure-reference-data", () => ({
+  ensureReferenceData: jest.fn(async () => undefined),
+}));
+
 const locationDocs: Array<{ _id: string; name: string; area: string }> = [];
 
 jest.mock("@/lib/db/models/location", () => ({

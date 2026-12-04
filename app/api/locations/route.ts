@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 import { connect } from "@/lib/db/connection";
 import { LocationModel } from "@/lib/db/models/location";
+import { ensureReferenceData } from "@/lib/db/ensure-reference-data";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export async function GET(): Promise<NextResponse> {
   await connect();
+  await ensureReferenceData();
 
   const locations = await LocationModel
     .find()

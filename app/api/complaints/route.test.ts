@@ -9,6 +9,10 @@ jest.mock("@/lib/db/connection", () => ({
   connect: jest.fn(async () => undefined),
 }));
 
+jest.mock("@/lib/db/ensure-reference-data", () => ({
+  ensureReferenceData: jest.fn(async () => undefined),
+}));
+
 jest.mock("@/lib/db/models/category", () => {
   const docs = new Map<string, unknown>();
   return {

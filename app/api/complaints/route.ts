@@ -6,6 +6,7 @@ import { ComplaintModel } from "@/lib/db/models/complaint";
 import { CategoryModel } from "@/lib/db/models/category";
 import { LocationModel } from "@/lib/db/models/location";
 import { UserModel } from "@/lib/db/models/user";
+import { ensureReferenceData } from "@/lib/db/ensure-reference-data";
 import { findOrCreateDuplicateParent } from "@/lib/db/helpers/duplicate-detection";
 import { ApiError } from "@/lib/utils/errors";
 import { getServerSession } from "@/lib/auth/dal";
@@ -154,6 +155,7 @@ async function validateCategoryAndLocation(
   if (!isValidObjectId(locationId)) {
     throw new ApiError("invalid_location", "locationId is not a valid id", 422);
   }
+  await ensureReferenceData();
   const category = await CategoryModel.findOne({ _id: categoryId }).lean();
   if (!category) {
     throw new ApiError("invalid_category", "Category not found", 422);

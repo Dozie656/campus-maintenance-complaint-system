@@ -1,6 +1,7 @@
 import { connect } from "@/lib/db/connection";
 import { CategoryModel } from "@/lib/db/models/category";
 import { LocationModel } from "@/lib/db/models/location";
+import { ensureReferenceData } from "@/lib/db/ensure-reference-data";
 import { requireSession } from "@/lib/auth/dal";
 import { ComplaintForm } from "./ComplaintForm";
 import { PageShell, HeroBand, HeroBody } from "@/components/shared/PageShell";
@@ -42,6 +43,7 @@ async function loadFormData(): Promise<{
   locations: LocationOption[];
 }> {
   await connect();
+  await ensureReferenceData();
   const [categoryDocs, locationDocs] = await Promise.all([
     CategoryModel.find({}).sort({ systemType: 1 }).lean(),
     LocationModel.find({}).sort({ area: 1, name: 1 }).lean(),
