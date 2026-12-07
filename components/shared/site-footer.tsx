@@ -25,7 +25,6 @@ export function SiteFooter() {
       links: [
         { href: "/", label: "Documentation" },
         { href: "/", label: "SLA policy" },
-        { href: "/", label: "Built on Next.js" },
       ],
     },
     {
@@ -69,7 +68,7 @@ export function SiteFooter() {
             Campus Maintenance Complaint Management System
           </p>
           <p>
-            Built on Next.js · MongoDB · Vercel AI · Ably · Astryx design system
+            MongoDB A� Vercel AI A� Ably A� Astryx design system
           </p>
         </div>
       </div>

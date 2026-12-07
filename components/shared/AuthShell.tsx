@@ -125,7 +125,7 @@ export function AuthShell({
         <p className="text-xs leading-[1.5] text-white/55">
           <span className="font-semibold text-white/70">{brandPanel.footerNote}</span>
           <br />
-          Built on Next.js · MongoDB · Vercel AI · Ably. © {new Date().getFullYear()}
+          MongoDB A� Vercel AI A� Ably. Ac {new Date().getFullYear()}
         </p>
 
         {/* Bottom hairline brand rule */}

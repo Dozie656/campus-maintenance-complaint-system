@@ -11,6 +11,11 @@ type SessionData = { user: SessionUser } | null;
 
 const listeners = new Set<Listener>();
 let currentSession: SessionData = null;
+let currentPathname = "/";
+
+jest.mock("next/navigation", () => ({
+  usePathname: () => currentPathname,
+}));
 
 jest.mock("better-auth/react", () => ({
   createAuthClient: () => ({
@@ -37,6 +42,7 @@ function setSession(session: SessionData) {
 
 beforeEach(() => {
   currentSession = null;
+  currentPathname = "/";
   listeners.clear();
 });
 
@@ -51,7 +57,8 @@ function user(role: "reporter" | "dicht_admin" | "dicht_technician"): SessionDat
   };
 }
 
-function renderWithSession(session: SessionData) {
+function renderWithSession(session: SessionData, pathname = "/") {
+  currentPathname = pathname;
   setSession(session);
   return render(
     <RoleProvider>
@@ -91,5 +98,23 @@ describe("MobileBottomNav", () => {
     renderWithSession(user("dicht_technician"));
     expect(screen.getByRole("link", { name: /^assignments$/i })).toHaveAttribute("href", "/technician/assignments");
     expect(screen.queryByRole("link", { name: /^reports$/i })).not.toBeInTheDocument();
+  });
+
+  test("marks the exact active reporter tab (Mine active, Submit not)", () => {
+    renderWithSession(user("reporter"), "/complaints/mine");
+    expect(screen.getByRole("link", { name: /^mine$/i })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /^submit$/i })).not.toHaveAttribute("aria-current");
+  });
+
+  test("marks Submit active on the new-complaint route", () => {
+    renderWithSession(user("reporter"), "/complaints/new");
+    expect(screen.getByRole("link", { name: /^submit$/i })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /^mine$/i })).not.toHaveAttribute("aria-current");
+  });
+
+  test("marks the active admin tab", () => {
+    renderWithSession(user("dicht_admin"), "/admin/reports");
+    expect(screen.getByRole("link", { name: /^reports$/i })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: /^queue$/i })).not.toHaveAttribute("aria-current");
   });
 });
