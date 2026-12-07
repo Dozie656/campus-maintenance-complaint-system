@@ -88,6 +88,7 @@ async function isAssigned(
   const assignment = await AssignmentModel.findOne({
     complaintId,
     assignedToTechId: technicianId,
+    cancelledAt: null,
   }).lean();
   return Boolean(assignment);
 }

@@ -389,6 +389,8 @@ export function ComplaintDetailClient({
           resolveLabel="Resolve"
           resolveDeadline={complaint.slaResolveBy}
           isTerminal={isFinalState}
+          acknowledgeDone={complaint.status !== "Submitted"}
+          resolveDone={isFinalState}
           caption={
             overdue ? (
               <span className="numeric font-medium text-danger-strong">

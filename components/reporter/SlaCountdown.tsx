@@ -7,6 +7,7 @@ interface SlaCountdownProps {
   label: string;
   deadline: Date | string;
   emphasize?: boolean | undefined;
+  done?: boolean | undefined;
   className?: string | undefined;
 }
 
@@ -20,6 +21,7 @@ export function SlaCountdown({
   label,
   deadline,
   emphasize,
+  done,
   className,
 }: SlaCountdownProps) {
   const date = safeDeadline(deadline);
@@ -27,6 +29,15 @@ export function SlaCountdown({
     return (
       <Badge tone="neutral" leadingIcon={<Clock className="h-3 w-3" />} className={className}>
         {label}: unknown
+      </Badge>
+    );
+  }
+  if (done) {
+    return (
+      <Badge tone="success" leadingIcon={<Clock className="h-3 w-3" />} className={className}>
+        <span>
+          {label}: <span className="numeric font-semibold">Done</span>
+        </span>
       </Badge>
     );
   }

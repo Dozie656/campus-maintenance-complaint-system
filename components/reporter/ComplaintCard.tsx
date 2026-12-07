@@ -86,10 +86,12 @@ export function ComplaintCard({ complaint }: ComplaintCardProps) {
                 label="Acknowledge"
                 deadline={complaint.slaAcknowledgeBy}
                 emphasize={overdueFromAcknowledge}
+                done={complaint.status !== "Submitted"}
               />
               <SlaCountdown
                 label="Resolve"
                 deadline={complaint.slaResolveBy}
+                done={complaint.status === "Resolved" || complaint.status === "Closed"}
               />
             </div>
           </div>

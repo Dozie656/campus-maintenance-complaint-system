@@ -65,10 +65,11 @@ export async function GET(
     const assignment = await AssignmentModel.findOne({
       complaintId: id,
       assignedToTechId: session.user.id,
+      cancelledAt: null,
     }).lean();
     if (!assignment) {
       return NextResponse.json(
-        { error: { code: "forbidden", message: "You are not assigned to this complaint" } },
+        { error: { code: "forbidden", message: "You are not actively assigned to this complaint" } },
         { status: 403, headers: { "content-type": "application/json" } },
       );
     }

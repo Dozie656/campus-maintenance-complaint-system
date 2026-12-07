@@ -79,10 +79,11 @@ export async function POST(
   const assignment = await AssignmentModel.findOne({
     complaintId,
     assignedToTechId: session.user.id,
+    cancelledAt: null,
   }).lean();
 
   if (!assignment) {
-    return badRequest("not_found", "Complaint not assigned to you", 404);
+    return badRequest("forbidden", "This complaint is not actively assigned to you", 403);
   }
 
   let body: unknown;
