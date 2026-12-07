@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatDistanceToNowStrict } from "date-fns";
 import { UserPlus, AlertTriangle, RefreshCw } from "lucide-react";
+import { useCurrentRole } from "@/lib/auth/role-context";
 import type { Notification } from "./useNotifications";
 
 const TYPE_CONFIG: Record<
@@ -39,6 +40,11 @@ export function NotificationRow({
 }: NotificationRowProps) {
   const config = TYPE_CONFIG[notification.type];
   const Icon = config.icon;
+  const role = useCurrentRole();
+  const href =
+    role === "dicht_technician"
+      ? `/technician/assignments/${notification.complaintId}`
+      : `/complaints/${notification.complaintId}`;
 
   const handleClick = () => {
     if (!notification.read) {
@@ -50,7 +56,7 @@ export function NotificationRow({
   return (
     <li>
       <Link
-        href={`/complaints/${notification.complaintId}`}
+        href={href}
         onClick={handleClick}
         className={`flex gap-3 px-4 py-3 transition-colors hover:bg-surface-raised/60 ${
           !notification.read ? "bg-brand/5" : ""

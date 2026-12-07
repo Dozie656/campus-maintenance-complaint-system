@@ -259,6 +259,10 @@ export async function POST(request: Request): Promise<NextResponse> {
   let photo: ParsedRequest["photo"] = null;
 
   try {
+    // Authenticate and authorize before parsing the multipart body so blocked
+    // roles (e.g. technicians) never reach validation, upload, or DB writes.
+    userCtx = await readSessionUser();
+
     const parsed = await readFormFromRequest(request);
     formInput = parsed.fields;
     photo = parsed.photo;
@@ -272,8 +276,6 @@ export async function POST(request: Request): Promise<NextResponse> {
         422,
       );
     }
-
-    userCtx = await readSessionUser();
   } catch (err) {
     if (err instanceof ApiError) {
       return badRequest(err.code, err.message, err.status);
