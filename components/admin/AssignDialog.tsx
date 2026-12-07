@@ -95,12 +95,11 @@ export function AssignDialog({
   onAssigned,
 }: AssignDialogProps) {
   const queryClient = useQueryClient();
-  const [selectedTechId, setSelectedTechId] = useState(
-    complaint.currentAssignee?.assignedToTechId ?? "",
-  );
+  const [selectedTechId, setSelectedTechId] = useState("");
   const [note, setNote] = useState("");
   const [staleError, setStaleError] = useState(false);
   const [currentVersion] = useState(complaint.__v);
+  const isAssigned = Boolean(complaint.currentAssignee);
 
   const assignMutation = useMutation({
     mutationFn: async (payload: {
@@ -137,6 +136,36 @@ export function AssignDialog({
     },
   });
 
+  const cancelMutation = useMutation({
+    mutationFn: async (payload: { complaintId: string; expectedVersion: number }) => {
+      const response = await fetch("/api/admin/queue/cancel-assignment", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const json = await response.json();
+      if (!response.ok) {
+        throw json;
+      }
+      return json.data;
+    },
+    onSuccess: () => {
+      toast.success("Assignment cancelled. Technician notified.");
+      queryClient.invalidateQueries({ queryKey: ["admin-queue"] });
+      queryClient.invalidateQueries({ queryKey: ["recent-actions"] });
+      onAssigned();
+      onClose();
+    },
+    onError: (error: { error?: { code?: string } }) => {
+      if (error?.error?.code === "stale_write") {
+        setStaleError(true);
+        toast.error("Version mismatch");
+      } else {
+        toast.error("Could not cancel assignment");
+      }
+    },
+  });
+
   function handleAssign() {
     if (!selectedTechId) {
       toast.error("Select a technician");
@@ -148,6 +177,14 @@ export function AssignDialog({
       assignedToTechId: selectedTechId,
       expectedVersion: currentVersion,
       ...(note.trim() ? { note: note.trim() } : {}),
+    });
+  }
+
+  function handleCancelAssignment() {
+    setStaleError(false);
+    cancelMutation.mutate({
+      complaintId: complaint._id,
+      expectedVersion: currentVersion,
     });
   }
 
@@ -325,11 +362,7 @@ export function AssignDialog({
           <Card padding="lg" variant="surface" className="overflow-visible">
             <SectionHeader
               eyebrow="Pick a technician"
-              title={
-                complaint.currentAssignee
-                  ? "Reassign"
-                  : "Choose a technician"
-              }
+              title={isAssigned ? "Current assignment" : "Choose a technician"}
               meta={
                 <span className="numeric text-xs text-muted-strong">
                   {technicians.length} on roster
@@ -338,28 +371,38 @@ export function AssignDialog({
             />
 
             <div className="space-y-5">
-              <Field
-                label="Technician"
-                htmlFor="assign-technician"
-                hint={
-                  complaint.currentAssignee
-                    ? `Currently assigned to ${complaint.currentAssignee.assignedToName}. Choosing a different technician reassigns the complaint and writes a new audit row.`
-                    : "Unassigned complaints appear on the chosen technician's queue in real time."
-                }
-              >
-                <Select
-                  id="assign-technician"
-                  value={selectedTechId}
-                  onChange={(e) => setSelectedTechId(e.target.value)}
+              {isAssigned ? (
+                <div className="rounded-lg border border-border bg-surface-raised p-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-strong">
+                    Assigned technician
+                  </p>
+                  <p className="mt-2 text-sm font-medium text-foreground-strong">
+                    {complaint.currentAssignee?.assignedToName ?? "Unknown"}
+                  </p>
+                  <p className="mt-2 text-xs leading-[1.5] text-muted-strong">
+                    Cancel this assignment first to notify the technician. After that you can assign a new technician.
+                  </p>
+                </div>
+              ) : (
+                <Field
+                  label="Technician"
+                  htmlFor="assign-technician"
+                  hint="Unassigned complaints appear on the chosen technician's queue in real time."
                 >
-                  <option value="">Choose a technician…</option>
-                  {technicians.map((tech) => (
-                    <option key={tech._id} value={tech._id}>
-                      {capitalize(tech.name)} · {tech.email}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
+                  <Select
+                    id="assign-technician"
+                    value={selectedTechId}
+                    onChange={(e) => setSelectedTechId(e.target.value)}
+                  >
+                    <option value="">Choose a technician…</option>
+                    {technicians.map((tech) => (
+                      <option key={tech._id} value={tech._id}>
+                        {capitalize(tech.name)} · {tech.email}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+              )}
 
               <Field
                 label="Note for the technician"
@@ -377,7 +420,7 @@ export function AssignDialog({
               </Field>
 
               {/* Inline technician preview row */}
-              {selectedTechId ? (
+              {!isAssigned && selectedTechId ? (
                 <p className="inline-flex items-center gap-2 rounded-md border border-brand/30 bg-brand/5 px-3 py-2 text-xs font-medium text-brand-strong">
                   <span
                     className="h-2 w-2 rounded-full bg-accent"
@@ -424,27 +467,42 @@ export function AssignDialog({
         {/* ---------- Footer ---------- */}
         <footer className="sticky bottom-0 z-10 flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-6 py-4">
           <p className="text-xs text-muted-strong">
-            Assignment is audited under the technician&apos;s name with a
-            fresh <span className="numeric">__v</span> version.
+            {isAssigned
+              ? "Cancel the current assignment before choosing a new technician."
+              : "Assignment is audited under the technician's name with a fresh "}
+            {!isAssigned ? <span className="numeric">__v</span> : null}
+            {!isAssigned ? " version." : ""}
           </p>
           <div className="flex items-center gap-2">
             <Button variant="ghost" size="md" onClick={onClose}>
-              Cancel
+              Close
             </Button>
-            <Button
-              variant="primary"
-              size="md"
-              loading={assignMutation.isPending}
-              disabled={!selectedTechId}
-              leadingIcon={<UserPlus className="h-4 w-4" />}
-              onClick={handleAssign}
-            >
-              {assignMutation.isPending
-                ? "Assigning"
-                : selectedTechId
-                  ? "Assign technician"
-                  : "Pick a technician"}
-            </Button>
+            {isAssigned ? (
+              <Button
+                variant="destructive"
+                size="md"
+                loading={cancelMutation.isPending}
+                disabled={cancelMutation.isPending}
+                onClick={handleCancelAssignment}
+              >
+                {cancelMutation.isPending ? "Cancelling" : "Cancel assignment"}
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="md"
+                loading={assignMutation.isPending}
+                disabled={!selectedTechId}
+                leadingIcon={<UserPlus className="h-4 w-4" />}
+                onClick={handleAssign}
+              >
+                {assignMutation.isPending
+                  ? "Assigning"
+                  : selectedTechId
+                    ? "Assign technician"
+                    : "Pick a technician"}
+              </Button>
+            )}
           </div>
         </footer>
       </Card>

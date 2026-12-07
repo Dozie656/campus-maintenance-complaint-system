@@ -96,7 +96,7 @@ export function NotificationPanel({
   return (
     <div
       ref={panelRef}
-      className="absolute right-0 top-full z-50 mt-2 w-[calc(100vw-1.5rem)] max-w-sm overflow-hidden rounded-xl border border-border bg-surface shadow-lg sm:w-96 sm:max-w-none"
+      className="fixed left-3 right-3 top-[4.25rem] z-50 mt-2 overflow-hidden rounded-xl border border-border bg-surface shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-full sm:w-96"
       role="dialog"
       aria-label="Notifications"
     >
