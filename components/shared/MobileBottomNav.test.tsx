@@ -87,11 +87,12 @@ describe("MobileBottomNav", () => {
     expect(screen.queryByRole("link", { name: /^list$/i })).not.toBeInTheDocument();
   });
 
-  test("shows Queue, Reports, and Users tabs for dicht_admin", () => {
+  test("shows Queue, Reports, Users, and Submit tabs for dicht_admin", () => {
     renderWithSession(user("dicht_admin"));
     expect(screen.getByRole("link", { name: /^queue$/i })).toHaveAttribute("href", "/admin/queue");
     expect(screen.getByRole("link", { name: /^reports$/i })).toHaveAttribute("href", "/admin/reports");
     expect(screen.getByRole("link", { name: /^users$/i })).toHaveAttribute("href", "/admin/users");
+    expect(screen.getByRole("link", { name: /^submit$/i })).toHaveAttribute("href", "/complaints/new");
   });
 
   test("shows only Assignments tab for dicht_technician", () => {

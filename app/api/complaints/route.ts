@@ -132,6 +132,10 @@ async function readSessionUser(): Promise<UserContext> {
   if (!session) {
     throw new ApiError("unauthenticated", "Authentication required", 401);
   }
+  const role = session.user.role;
+  if (role !== "reporter" && role !== "dicht_admin") {
+    throw new ApiError("forbidden", "Technicians cannot submit complaints", 403);
+  }
   const userId = session.user.id;
   const userEmail = session.user.email;
   if (!isValidObjectId(userId)) {

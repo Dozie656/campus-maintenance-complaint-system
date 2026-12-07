@@ -12,9 +12,10 @@ import {
 import { AuthShell } from "@/components/shared/AuthShell";
 import { SignInForm } from "./SignInForm";
 import { getServerSession } from "@/lib/auth/dal";
+import { defaultLandingForRole } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
-  title: "Sign in · LASU CMS",
+  title: "Sign in - LASU CMS",
   description: "Sign in to submit and track campus maintenance complaints.",
 };
 
@@ -27,7 +28,7 @@ export default async function SignInPage({
 }) {
   const session = await getServerSession();
   if (session) {
-    redirect("/complaints/mine");
+    redirect(defaultLandingForRole(session.user.role));
   }
 
   const params = await searchParams;

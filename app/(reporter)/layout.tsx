@@ -7,7 +7,7 @@ export default async function ReporterLayout({
 }: {
   children: React.ReactNode;
 }) {
-  await requireRole("reporter", "dicht_admin", "dicht_technician");
+  await requireRole("reporter", "dicht_admin");
 
   return (
     <>

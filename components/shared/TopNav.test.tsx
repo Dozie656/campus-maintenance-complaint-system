@@ -37,6 +37,10 @@ jest.mock("@/lib/auth/actions", () => ({
   signOutAction: jest.fn(),
 }));
 
+jest.mock("@/components/notifications/NotificationBell", () => ({
+  NotificationBell: () => <div data-testid="notification-bell" />,
+}));
+
 import { render, screen } from "@testing-library/react";
 import { RoleProvider } from "@/lib/auth/role-context";
 import { TopNav } from "./TopNav";
@@ -90,9 +94,12 @@ describe("TopNav", () => {
     expect(brand).toHaveAttribute("href", "/");
   });
 
-  test("renders a banner with the primary navigation landmark", () => {
+  test("renders a banner; primary nav appears only when a role has nav items", () => {
     renderWithSession(null);
     expect(screen.getByRole("banner")).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: /primary/i })).not.toBeInTheDocument();
+
+    renderWithSession(user("reporter"));
     expect(screen.getByRole("navigation", { name: /primary/i })).toBeInTheDocument();
   });
 
@@ -118,17 +125,17 @@ describe("TopNav", () => {
     expect(screen.getByRole("link", { name: /my complaints/i })).toHaveAttribute("href", "/complaints/mine");
   });
 
-  test("shows Queue, Reports, and Users links for dicht_admin", () => {
+  test("shows Queue, Reports, Users, and Submit links for dicht_admin", () => {
     renderWithSession(user("dicht_admin"));
     expect(screen.getByRole("link", { name: /^queue$/i })).toHaveAttribute("href", "/admin/queue");
     expect(screen.getByRole("link", { name: /^reports$/i })).toHaveAttribute("href", "/admin/reports");
     expect(screen.getByRole("link", { name: /^users$/i })).toHaveAttribute("href", "/admin/users");
-    expect(screen.queryByRole("link", { name: /^submit$/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /^submit$/i })).toHaveAttribute("href", "/complaints/new");
   });
 
-  test("shows only Queue link for dicht_technician", () => {
+  test("shows only Assignments link for dicht_technician", () => {
     renderWithSession(user("dicht_technician"));
-    expect(screen.getByRole("link", { name: /^queue$/i })).toHaveAttribute("href", "/technician/queue");
+    expect(screen.getByRole("link", { name: /^assignments$/i })).toHaveAttribute("href", "/technician/assignments");
     expect(screen.queryByRole("link", { name: /^reports$/i })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /^submit$/i })).not.toBeInTheDocument();
   });

@@ -5,16 +5,17 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import { AuthShell } from "@/components/shared/AuthShell";
 import { SignUpForm } from "./SignUpForm";
 import { getServerSession } from "@/lib/auth/dal";
+import { defaultLandingForRole } from "@/lib/auth/roles";
 
 export const metadata: Metadata = {
-  title: "Sign up · LASU CMS",
+  title: "Sign up - LASU CMS",
   description: "Create an account to submit campus maintenance complaints.",
 };
 
 export default async function SignUpPage() {
   const session = await getServerSession();
   if (session) {
-    redirect("/complaints/mine");
+    redirect(defaultLandingForRole(session.user.role));
   }
 
   return (

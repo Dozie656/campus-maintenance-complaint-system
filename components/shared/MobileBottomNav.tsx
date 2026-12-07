@@ -27,6 +27,7 @@ const navByRole: Record<string, NavItem[]> = {
     { href: "/admin/queue", label: "Queue", icon: LayoutDashboard },
     { href: "/admin/reports", label: "Reports", icon: BarChart3 },
     { href: "/admin/users", label: "Users", icon: UserCircle },
+    { href: "/complaints/new", label: "Submit", icon: PlusCircle, exact: true },
   ],
   dicht_technician: [
     { href: "/technician/assignments", label: "Assignments", icon: Wrench },

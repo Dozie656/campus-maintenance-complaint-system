@@ -46,6 +46,7 @@ export function TopNav({ showNav = true, showSignIn = true }: TopNavProps) {
         { href: "/admin/queue", label: "Queue" },
         { href: "/admin/reports", label: "Reports" },
         { href: "/admin/users", label: "Users" },
+        { href: "/complaints/new", label: "Submit" },
       ];
     }
     if (role === "dicht_technician") {

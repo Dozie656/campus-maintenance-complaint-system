@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { PlusCircle } from "lucide-react";
-import { getServerSession } from "@/lib/auth/dal";
+import { requireRole } from "@/lib/auth/dal";
 import { ComplaintList } from "@/components/reporter/ComplaintList";
 import {
   PageShell,
@@ -26,10 +25,7 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 export default async function MyComplaintsPage(): Promise<React.ReactElement> {
-  const session = await getServerSession();
-  if (!session) {
-    redirect("/sign-in");
-  }
+  await requireRole("reporter", "dicht_admin");
 
   return (
     <PageShell>

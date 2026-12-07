@@ -2,7 +2,7 @@ import { connect } from "@/lib/db/connection";
 import { CategoryModel } from "@/lib/db/models/category";
 import { LocationModel } from "@/lib/db/models/location";
 import { ensureReferenceData } from "@/lib/db/ensure-reference-data";
-import { requireSession } from "@/lib/auth/dal";
+import { requireRole } from "@/lib/auth/dal";
 import { ComplaintForm } from "./ComplaintForm";
 import { PageShell, HeroBand, HeroBody } from "@/components/shared/PageShell";
 
@@ -64,7 +64,7 @@ async function loadFormData(): Promise<{
 }
 
 export default async function NewComplaintPage(): Promise<React.ReactElement> {
-  await requireSession("/sign-in");
+  await requireRole("reporter", "dicht_admin");
   const { categories, locations } = await loadFormData();
 
   return (
