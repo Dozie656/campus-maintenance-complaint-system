@@ -73,22 +73,23 @@ describe("MobileBottomNav", () => {
     ).toBeInTheDocument();
   });
 
-  test("shows Submit, List, Mine tabs for reporter", () => {
+  test("shows Submit and Mine tabs for reporter", () => {
     renderWithSession(user("reporter"));
     expect(screen.getByRole("link", { name: /^submit$/i })).toHaveAttribute("href", "/complaints/new");
-    expect(screen.getByRole("link", { name: /^list$/i })).toHaveAttribute("href", "/complaints");
     expect(screen.getByRole("link", { name: /^mine$/i })).toHaveAttribute("href", "/complaints/mine");
+    expect(screen.queryByRole("link", { name: /^list$/i })).not.toBeInTheDocument();
   });
 
-  test("shows Queue and Reports tabs for dicht_admin", () => {
+  test("shows Queue, Reports, and Users tabs for dicht_admin", () => {
     renderWithSession(user("dicht_admin"));
     expect(screen.getByRole("link", { name: /^queue$/i })).toHaveAttribute("href", "/admin/queue");
     expect(screen.getByRole("link", { name: /^reports$/i })).toHaveAttribute("href", "/admin/reports");
+    expect(screen.getByRole("link", { name: /^users$/i })).toHaveAttribute("href", "/admin/users");
   });
 
-  test("shows only Queue tab for dicht_technician", () => {
+  test("shows only Assignments tab for dicht_technician", () => {
     renderWithSession(user("dicht_technician"));
-    expect(screen.getByRole("link", { name: /^queue$/i })).toHaveAttribute("href", "/technician/queue");
+    expect(screen.getByRole("link", { name: /^assignments$/i })).toHaveAttribute("href", "/technician/assignments");
     expect(screen.queryByRole("link", { name: /^reports$/i })).not.toBeInTheDocument();
   });
 });

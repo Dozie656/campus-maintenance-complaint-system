@@ -4,7 +4,6 @@ import { usePathname } from "next/navigation";
 import { useCurrentRole } from "@/lib/auth/role-context";
 import {
   PlusCircle,
-  ListChecks,
   UserCircle,
   LayoutDashboard,
   BarChart3,
@@ -21,7 +20,6 @@ interface NavItem {
 const navByRole: Record<string, NavItem[]> = {
   reporter: [
     { href: "/complaints/new", label: "Submit", icon: PlusCircle, exact: true },
-    { href: "/complaints", label: "List", icon: ListChecks },
     { href: "/complaints/mine", label: "Mine", icon: UserCircle },
   ],
   dicht_admin: [
