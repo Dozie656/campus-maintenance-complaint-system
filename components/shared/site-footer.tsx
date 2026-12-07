@@ -68,7 +68,7 @@ export function SiteFooter() {
             Campus Maintenance Complaint Management System
           </p>
           <p>
-            MongoDB A� Vercel AI A� Ably A� Astryx design system
+            MongoDB · Vercel AI · Ably · Astryx design system
           </p>
         </div>
       </div>
