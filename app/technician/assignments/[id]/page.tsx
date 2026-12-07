@@ -281,6 +281,8 @@ export default function TechnicianComplaintDetailPage({
               resolveLabel="Resolve"
               resolveDeadline={complaint.slaResolveBy}
               isTerminal={isTerminal}
+              acknowledgeDone={complaint.status !== "Submitted"}
+              resolveDone={complaint.status === "Resolved" || complaint.status === "Closed"}
               caption={
                 <span>
                   Times relative to the reporter&apos;s submission. DICT is

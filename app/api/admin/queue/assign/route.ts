@@ -4,6 +4,7 @@ import { connect } from "@/lib/db/connection";
 import { ComplaintModel } from "@/lib/db/models/complaint";
 import { AssignmentModel } from "@/lib/db/models/assignment";
 import { NotificationModel } from "@/lib/db/models/notification";
+import { StatusHistoryModel } from "@/lib/db/models/status-history";
 import { UserModel } from "@/lib/db/models/user";
 import { getServerSession, authorizeRole } from "@/lib/auth/dal";
 import { ApiError } from "@/lib/utils/errors";
@@ -98,6 +99,16 @@ export async function POST(request: Request): Promise<NextResponse> {
     assignedAt: now,
   });
 
+  const statusHistory = await StatusHistoryModel.create({
+    complaintId,
+    fromStatus: updated.status,
+    toStatus: updated.status,
+    changedById: session.user.id,
+    changedBySystem: false,
+    note: note ?? null,
+    changedAt: now,
+  });
+
   const notification = await NotificationModel.create({
     complaintId,
     recipientId: assignedToTechId,
@@ -139,6 +150,7 @@ export async function POST(request: Request): Promise<NextResponse> {
     {
       data: {
         assignmentId: String(assignment._id),
+        statusHistoryId: String(statusHistory._id),
         notificationId: String(notification._id),
         ablyPushOk,
       },

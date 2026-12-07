@@ -137,10 +137,11 @@ export async function GET(request: Request): Promise<NextResponse> {
     return breach.kind !== "none";
   }).length;
 
-  // Get unassigned count
-  const allNonClosedIds = allNonClosed.map((c) => String(c._id));
+  // Get unassigned count (ignore cancelled assignments)
+  // Find which complaint IDs have an active assignment
   const assignedComplaintIds = await AssignmentModel.distinct("complaintId", {
-    complaintId: { $in: allNonClosedIds },
+    complaintId: { $in: allNonClosed.map((c) => c._id) },
+    cancelledAt: null,
   });
   const unassignedCount = totalCount - assignedComplaintIds.length;
 
@@ -173,7 +174,7 @@ export async function GET(request: Request): Promise<NextResponse> {
       .then((docs) =>
         Object.fromEntries(docs.map((d) => [String(d._id), d.name])),
       ),
-    AssignmentModel.find({ complaintId: { $in: complaintIds } })
+    AssignmentModel.find({ complaintId: { $in: complaintIds }, cancelledAt: null })
       .sort({ assignedAt: -1 })
       .lean(),
   ]);

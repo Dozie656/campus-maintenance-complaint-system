@@ -103,9 +103,15 @@ async function loadComplaint(
       .lean(),
   ]);
 
+  // Keep meaningful same-status rows (e.g. admin assignment notes) while
+  // hiding no-op transitions with no message or photo.
+  const filteredHistory = (history as Array<Record<string, unknown>>).filter(
+    (h) => h.fromStatus !== h.toStatus || Boolean(h.note) || Boolean(h.photoUrl),
+  );
+
   const actorIds = [
     ...new Set(
-      history
+      filteredHistory
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         .filter((h: any) => h.changedById && !h.changedBySystem)
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -169,7 +175,7 @@ async function loadComplaint(
   if (category) complaint.categoryName = category.name;
   if (location) complaint.locationName = location.name;
 
-  const timeline: TimelineEntry[] = history.map((entry: any) => {
+  const timeline: TimelineEntry[] = filteredHistory.map((entry: any) => {
     const actor = entry.changedById ? maskedActors[String(entry.changedById)] : null;
     return {
       fromStatus: entry.fromStatus,
@@ -183,7 +189,7 @@ async function loadComplaint(
         : actor?.role ?? undefined,
       changedBySystem: entry.changedBySystem ?? false,
       note: entry.note ?? undefined,
-      photoUrl: entry.photoUrl ?? undefined,
+      photoUrl: entry.photoUrl ?? null,
       changedAt: entry.changedAt
         ? new Date(entry.changedAt).toISOString()
         : new Date().toISOString(),

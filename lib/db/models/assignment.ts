@@ -18,6 +18,7 @@ const assignmentSchema = new Schema(
       required: true,
     },
     assignedAt: { type: Date, default: Date.now },
+    cancelledAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

@@ -179,8 +179,14 @@ export function ComplaintTimeline({ entries }: ComplaintTimelineProps) {
               <header className="flex flex-wrap items-center gap-2.5">
                 <StatusPill status={entry.toStatus} />
                 <span className="text-xs font-medium text-muted-strong">
-                  {entry.fromStatus} <span aria-hidden="true">→</span>{" "}
-                  {entry.toStatus}
+                  {entry.fromStatus === entry.toStatus ? (
+                    "Assignment note"
+                  ) : (
+                    <>
+                      {entry.fromStatus} <span aria-hidden="true">→</span>{" "}
+                      {entry.toStatus}
+                    </>
+                  )}
                 </span>
                 <time
                   className="numeric ml-auto text-[11px] uppercase tracking-[0.12em] text-muted"

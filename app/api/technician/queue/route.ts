@@ -38,6 +38,7 @@ export async function GET(request: Request): Promise<NextResponse> {
   const techAssignments = await AssignmentModel
     .find({
       assignedToTechId: session.user.id,
+      cancelledAt: null,
     })
     .sort({ assignedAt: -1 })
     .lean();

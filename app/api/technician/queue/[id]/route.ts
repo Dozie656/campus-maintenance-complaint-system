@@ -89,7 +89,7 @@ export async function GET(
   const statusHistory = (await StatusHistoryModel
     .find({ complaintId })
     .sort({ changedAt: -1 })
-    .lean()).filter((sh) => sh.fromStatus !== sh.toStatus);
+    .lean()).filter((sh) => sh.fromStatus !== sh.toStatus || Boolean(sh.note) || Boolean(sh.photoUrl));
 
   const actorIds = [
     ...new Set(

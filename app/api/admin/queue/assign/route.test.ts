@@ -284,6 +284,7 @@ test("successful assign persists assignment, status_history, notification, and p
   expect(res.status).toBe(200);
   const body = await res.json();
   expect(body.data.assignmentId).toBeTruthy();
+  expect(body.data.statusHistoryId).toBeTruthy();
   expect(body.data.notificationId).toBeTruthy();
 
   expect(assignments).toHaveLength(1);
@@ -291,6 +292,16 @@ test("successful assign persists assignment, status_history, notification, and p
     complaintId: VALID_24,
     assignedToTechId: VALID_24,
     assignedById: "admin-9",
+  });
+
+  expect(statusHistories).toHaveLength(1);
+  expect(statusHistories[0]).toMatchObject({
+    complaintId: VALID_24,
+    fromStatus: "Submitted",
+    toStatus: "Submitted",
+    changedById: "admin-9",
+    changedBySystem: false,
+    note: "Priority issue",
   });
 
   expect(notifications[0]).toMatchObject({

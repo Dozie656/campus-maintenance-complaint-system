@@ -57,6 +57,16 @@ export interface SlaPanelProps {
    * deadlines are rendered as "Done" rather than ticking.
    */
   isTerminal?: boolean | undefined;
+  /**
+   * When true, the Acknowledge tile stops ticking and reads "Done",
+   * even if the complaint is not fully terminal. Use once the complaint
+   * has moved past the Submitted state.
+   */
+  acknowledgeDone?: boolean | undefined;
+  /**
+   * When true, the Resolve tile stops ticking and reads "Done".
+   */
+  resolveDone?: boolean | undefined;
 }
 
 function safeDate(input: Date | string): Date | null {
@@ -221,11 +231,15 @@ export function SlaPanel({
   resolveDeadline,
   caption,
   isTerminal = false,
+  acknowledgeDone = false,
+  resolveDone = false,
 }: SlaPanelProps) {
+  const ackTerminal = isTerminal || acknowledgeDone;
+  const resTerminal = isTerminal || resolveDone;
   const ackDate = safeDate(acknowledgeDeadline) ?? new Date();
   const resDate = safeDate(resolveDeadline) ?? new Date();
-  const ack = classifyState(ackDate, isTerminal);
-  const res = classifyState(resDate, isTerminal);
+  const ack = classifyState(ackDate, ackTerminal);
+  const res = classifyState(resDate, resTerminal);
 
   return (
     <section
@@ -239,7 +253,7 @@ export function SlaPanel({
           state={ack.state}
           ratio={ack.ratio}
           headline={headline(ack.state, ackDate)}
-          terminal={isTerminal}
+          terminal={ackTerminal}
         />
         <SlaTile
           label={resolveLabel}
@@ -247,7 +261,7 @@ export function SlaPanel({
           state={res.state}
           ratio={res.ratio}
           headline={headline(res.state, resDate)}
-          terminal={isTerminal}
+          terminal={resTerminal}
         />
       </div>
       {caption ? (
